@@ -2,3 +2,7 @@ node_modules/
 dist/
 build/
 CHANGELOG.md
+AGENTS.md
+.agents/
+.github/skills/
+vendor/

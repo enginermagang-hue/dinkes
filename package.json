@@ -21,18 +21,27 @@
     "mockup:visual": "node scripts/mockup-visual.js compare",
     "mockup:check": "node scripts/check-mockup-classes.js",
     "mockup:links": "node scripts/check-mockup-links.js",
-    "prepare": "husky"
+    "prepare": "husky",
+    "vite:build": "vite build",
+    "vite:dev": "vite",
+    "dev": "vite",
+    "build": "vite build"
   },
   "devDependencies": {
     "@mermaid-js/mermaid-cli": "^11.4.2",
     "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.0.0",
+    "axios": "^1.21.1",
     "chokidar": "^6.0.0",
+    "concurrently": "^9.2.5",
     "husky": "^9.1.7",
+    "laravel-vite-plugin": "^2.1.0",
     "lint-staged": "^15.5.2",
     "markdownlint-cli": "^0.45.0",
     "prettier": "^3.6.2",
     "serve": "^14.2.8",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.3.8"
   },
   "lint-staged": {
     "*.md": [
@@ -41,8 +50,12 @@
     ]
   },
   "dependencies": {
+    "@ericblade/quagga2": "^1.14.0",
+    "alpinejs": "^3.17.5",
+    "chart.js": "^4.6.2",
     "flatpickr": "^4.6.13",
     "remixicon": "^4.9.1",
+    "sweetalert2": "^11.26.26",
     "tom-select": "^2.7.0"
   }
 }

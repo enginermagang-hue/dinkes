@@ -6,6 +6,10 @@
 /* Sumber konten fase mockup. Path Laravel ditambahkan saat development dimulai. */
 @source '../../docs/mockup/**/*.html';
 @source '../../docs/mockup/assets/mockup.js';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
 
 /*
  * Saat development Laravel dimulai, tambahkan direktif sumber untuk folder
@@ -419,6 +423,16 @@
 
   .modal-panel {
     animation: modal-in 0.2s ease-out;
+  }
+
+  /* Baris tombol formulir di dalam modal: pemisah dari isi. */
+  .modal-foot {
+    @apply flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5 pb-5 pt-4;
+  }
+
+  /* Pembungkus isi form modal yang boleh scroll; footer di luarnya diam. */
+  .modal-scroll {
+    @apply min-h-0 flex-1 overflow-y-auto px-5 py-5;
   }
 
   .is-closing .modal-backdrop {
@@ -1307,7 +1321,6 @@ span.flatpickr-weekday {
   .app-shell {
     @apply flex min-h-screen;
   }
-
   .app-body {
     @apply flex min-w-0 flex-1 flex-col;
   }
@@ -1318,6 +1331,11 @@ span.flatpickr-weekday {
 
   .page-subtitle {
     @apply mt-1 max-w-2xl text-sm text-slate-500;
+  }
+
+  /* Keadaan kosong mengikuti katalog mockup (data.html). */
+  .empty-state {
+    @apply rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center;
   }
 
   /* Kepala seksi katalog */
@@ -1560,6 +1578,15 @@ span.flatpickr-weekday {
     @apply px-4 py-3;
   }
 
+  /* Pembatas baris dan hover mengikuti katalog mockup (data.html). */
+  .table-rows {
+    @apply divide-y divide-slate-100;
+  }
+
+  .table-row-hover {
+    @apply transition-colors hover:bg-slate-50;
+  }
+
   .table-compact {
     @apply text-xs;
   }
@@ -1582,10 +1609,22 @@ span.flatpickr-weekday {
     @apply flex items-center gap-1 font-medium uppercase;
   }
 
+  /* Kolom sticky butuh background opak agar isi kolom lain tidak menembus
+   * saat tabel di-scroll horizontal. Sel badan putih; sel header mengikuti
+   * warna header. Perhatian: class table-head menempel pada <table> sehingga
+   * selektor header WAJIB menyebut thead — tanpanya aturan ikut menimpa <td>. */
   .table-sticky {
-    @apply sticky left-0 z-10 bg-slate-50;
+    @apply sticky left-0 z-10 bg-white;
   }
 
+  .table-head thead .table-sticky {
+    @apply bg-slate-50;
+  }
+
+  .table-row-hover .table-sticky:hover,
+  .table-row-hover:hover .table-sticky {
+    @apply bg-slate-50;
+  }
   .table-toolbar {
     @apply flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3;
   }
@@ -1768,5 +1807,148 @@ span.flatpickr-weekday {
     border: 0;
     border-radius: 0;
     padding: 0;
+  }
+}
+
+/* ===== Varian gelap =====
+ * Komponen di dalam .dark-surface memakai palet gelap agar dapat dipakai pada
+ * panel pratinjau tema maupun area bertema gelap.
+ */
+@layer components {
+  .dark-surface .field {
+    border-color: #334155;
+    background-color: #1e293b;
+    color: #e2e8f0;
+  }
+
+  .dark-surface .field::placeholder {
+    color: #64748b;
+  }
+
+  .dark-surface .field:focus {
+    border-color: #59a4ff;
+    box-shadow: 0 0 0 3px rgb(47 128 237 / 0.25);
+  }
+
+  .dark-surface .field:disabled {
+    background-color: #0f172a;
+    color: #64748b;
+  }
+
+  .dark-surface .field-error {
+    border-color: #fb7185;
+  }
+
+  .dark-surface .field-error:focus {
+    border-color: #e11d48;
+    box-shadow: 0 0 0 3px rgb(225 29 72 / 0.25);
+  }
+
+  .dark-surface .field-success {
+    border-color: #34d399;
+  }
+
+  .dark-surface .field-warning {
+    border-color: #fbbf24;
+  }
+
+  .dark-surface .field-label {
+    color: #cbd5e1;
+  }
+
+  .dark-surface .field-help,
+  .dark-surface .text-hint {
+    color: #94a3b8;
+  }
+
+  .dark-surface .field-error-text {
+    color: #fda4af;
+  }
+
+  .dark-surface .field-warning-text {
+    color: #fcd34d;
+  }
+
+  .dark-surface .field-success-text {
+    color: #6ee7b7;
+  }
+
+  .dark-surface .card {
+    border-color: #1e293b;
+    background-color: #0f172a;
+    color: #e2e8f0;
+  }
+
+  .dark-surface .card-header,
+  .dark-surface .card-footer {
+    border-color: #1e293b;
+  }
+
+  .dark-surface .check,
+  .dark-surface .switch {
+    color: #cbd5e1;
+  }
+
+  .dark-surface .check-box {
+    border-color: #334155;
+    background-color: #1e293b;
+  }
+
+  .dark-surface .switch-track {
+    background-color: #334155;
+  }
+
+  .dark-surface .switch-thumb {
+    background-color: #e2e8f0;
+  }
+
+  .dark-surface .table-head thead {
+    background-color: #1e293b;
+    color: #94a3b8;
+  }
+
+  .dark-surface .table-sticky {
+    background-color: #0f172a;
+  }
+
+  .dark-surface .table-head thead .table-sticky {
+    background-color: #1e293b;
+  }
+
+  .dark-surface .table th,
+  .dark-surface .table td {
+    border-color: #1e293b;
+  }
+
+  .dark-surface .section-head {
+    border-color: #1e293b;
+  }
+
+  .dark-surface .section-title,
+  .dark-surface .page-title {
+    color: #f1f5f9;
+  }
+
+  .dark-surface .page-subtitle,
+  .dark-surface .section-desc {
+    color: #94a3b8;
+  }
+
+  .dark-surface .btn-secondary {
+    border-color: #334155;
+    background-color: #1e293b;
+    color: #e2e8f0;
+  }
+
+  .dark-surface .btn-secondary:hover {
+    background-color: #334155;
+  }
+
+  .dark-surface .btn-ghost {
+    color: #cbd5e1;
+  }
+
+  .dark-surface .btn-ghost:hover {
+    background-color: #1e293b;
   }
 }

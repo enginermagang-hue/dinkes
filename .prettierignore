@@ -4,3 +4,6 @@ build/
 *.min.js
 package-lock.json
 README.md.backup
+.agents/
+.github/skills/
+vendor/
