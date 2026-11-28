@@ -2,11 +2,11 @@
 
 | Atribut        | Nilai                                        |
 | -------------- | -------------------------------------------- |
-| Versi Dokumen  | 1.3 (Draft)                                  |
+| Versi Dokumen  | 1.19 (Draft)                                 |
 | Status         | Untuk direview                               |
 | Pemilik Teknis | Tim Pengembangan                             |
-| Tanggal        | 27 November 2026                             |
-| PRD Rujukan    | `docs/PRD.md` versi 1.7                      |
+| Tanggal        | 29 November 2026                             |
+| PRD Rujukan    | `docs/PRD.md` versi 1.8                      |
 | Target Pembaca | Developer, Tech Lead, DevOps, Auditor Teknis |
 
 Dokumen ini melengkapi `docs/PRD.md` dengan keputusan teknis, struktur kode, dan panduan
@@ -19,13 +19,13 @@ duplikasi sumber kebenaran.
 
 | Layer             | Teknologi       | Versi  | Fungsi                      |
 | ----------------- | --------------- | ------ | --------------------------- |
-| Backend framework | Laravel         | 11.x   | Routing, ORM, validasi, API |
-| Bahasa backend    | PHP             | 8.3+   | Logika aplikasi             |
+| Backend framework | Laravel         | 13.x   | Routing, ORM, validasi, API |
+| Bahasa backend    | PHP             | 8.4+   | Logika aplikasi             |
 | Templating        | Blade           | bawaan | Rendering halaman server    |
 | Interaktivitas    | Alpine.js       | 3.x    | Komponen reaktif ringan     |
 | HTTP client       | Axios           | 1.x    | Permintaan AJAX             |
-| Styling           | Tailwind CSS    | 3.4+   | Utility-first CSS           |
-| Build tool        | Vite            | 5.x    | Bundling aset dan HMR       |
+| Styling           | Tailwind CSS    | 4.x    | Utility-first CSS           |
+| Build tool        | Vite            | 7.x    | Bundling aset dan HMR       |
 | Database dev      | SQLite          | 3.x    | Pengembangan dan pengujian  |
 | Database produksi | MySQL           | 8.x    | Penyimpanan data produksi   |
 | Real-time         | Laravel Reverb  | 1.x    | WebSocket untuk notifikasi  |
@@ -78,29 +78,36 @@ flowchart TD
 
 ### 3.1 Framework dan Bahasa
 
-- Laravel 11.x dengan struktur aplikasi ramping bawaan.
-- PHP 8.3 atau lebih baru untuk dukungan tipe dan performa.
+- Laravel 13.x dengan struktur aplikasi ramping bawaan.
+- PHP 8.4 atau lebih baru untuk dukungan tipe dan performa.
 - Composer sebagai manajer dependensi.
 - Eloquent ORM untuk akses basis data.
 - Form Request untuk validasi terpusat.
 
 ### 3.2 Paket Backend
 
-| Paket                       | Fungsi                                |
-| --------------------------- | ------------------------------------- |
-| `spatie/laravel-permission` | Manajemen peran dan hak akses (RBAC)  |
-| `laravel/reverb`            | Server WebSocket real-time            |
-| `maatwebsite/excel`         | Impor dan ekspor laporan Excel        |
-| `barryvdh/laravel-dompdf`   | Pembuatan PDF laporan dan BAST        |
-| `milon/barcode`             | Pembuatan barcode label obat          |
-| `laravel/telescope`         | Debugging request dan query (dev)     |
-| `pestphp/pest`              | Framework pengujian (dev)             |
-| `laravel/pint`              | Perapian gaya kode PHP (dev)          |
-| `rubix/ml`                  | Algoritma ML ringan di PHP (opsional) |
-| `guzzlehttp/guzzle`         | Klien HTTP untuk integrasi eksternal  |
-| `league/csv`                | Ekspor dan validasi CSV untuk SIPNAP  |
+Status: seluruh paket non-opsional sudah terpasang per 27 November 2026.
+
+| Paket                       | Versi terpasang | Fungsi                                |
+| --------------------------- | --------------- | ------------------------------------- |
+| `spatie/laravel-permission` | 8.x             | Manajemen peran dan hak akses (RBAC)  |
+| `laravel/reverb`            | 1.x             | Server WebSocket real-time            |
+| `maatwebsite/excel`         | 4.x             | Impor dan ekspor laporan Excel        |
+| `barryvdh/laravel-dompdf`   | 3.x             | Pembuatan PDF laporan dan BAST        |
+| `milon/barcode`             | 13.x            | Pembuatan barcode label obat          |
+| `laravel/telescope`         | 5.x (dev)       | Debugging request dan query (dev)     |
+| `phpunit/phpunit`           | 12.x (dev)      | Framework pengujian (dev)             |
+| `laravel/pint`              | 1.x (dev)       | Perapian gaya kode PHP (dev)          |
+| `rubix/ml`                  | - (opsional)    | Algoritma ML ringan di PHP (opsional) |
+| `guzzlehttp/guzzle`         | 8.x             | Klien HTTP untuk integrasi eksternal  |
+| `league/csv`                | 9.x             | Ekspor dan validasi CSV untuk SIPNAP  |
 
 ### 3.3 Struktur Folder Backend
+
+Status per 29 November 2026: seluruh skema (56 tabel), 51 model Eloquent, 51 factory,
+dan 6 seeder sudah tersedia. Model memakai atribut Laravel 13 (`#[Table]`,
+`#[Fillable]`, `#[Scope]`), menyediakan scope baca seperti `aktif()` dan konstanta
+nilai enum sesuai `docs/DATA-MODEL.md`.
 
 ```text
 app/
@@ -128,24 +135,56 @@ app/
 | Observer   | Audit log dan efek samping model                              |
 | Policy     | Keputusan otorisasi per aksi dan per fasilitas                |
 
+Status service layer per 28 November 2026:
+
+| Service                  | Tanggung jawab                                                              |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `StokService`            | Satu-satunya pintu mutasi stok; ledger append-only, alokasi FEFO, audit log |
+| `PenerimaanService`      | Penerimaan PO: batch baru, stok masuk, akumulasi diterima, status PO        |
+| `PengirimanService`      | Kirim (stok asal turun) dan terima (stok tujuan naik), deteksi selisih      |
+| `AnggaranService`        | Komitmen, realisasi, realokasi dengan penjagaan sisa pagu                   |
+| `PrediksiService`        | Exponential smoothing, MAE/MAPE, ROP, peringatan dini (`prediksi:jalankan`) |
+| `PengaturanService`      | Nilai global aplikasi; page length tabel, fallback, dan audit log           |
+| `AuthService`            | Kredensial, penguncian akun, jejak audit login                              |
+| `GoogleAuthService`      | OAuth Google, whitelist, penautan akun                                      |
+| `PenggunaService`        | Akun, peran, penugasan fasilitas, status, 2FA, dan tautan Google            |
+| `GoogleWhitelistService` | Whitelist email Google dan penolakan email administrator                    |
+
+Endpoint API internal (sesi + CSRF, wajib `Idempotency-Key` untuk mutasi):
+
+| Metode | Endpoint                      | Izin                |
+| ------ | ----------------------------- | ------------------- |
+| GET    | `/api/stok`                   | `stok.lihat`        |
+| GET    | `/api/stok/{stok}/riwayat`    | `stok.lihat`        |
+| POST   | `/api/stok/mutasi`            | `stok.mutasi`       |
+| GET    | `/api/penerimaan`             | `pengadaan.lihat`   |
+| POST   | `/api/penerimaan/{id}/terima` | `pengadaan.kelola`  |
+| GET    | `/api/pengiriman`             | `distribusi.lihat`  |
+| POST   | `/api/pengiriman/{id}/kirim`  | `distribusi.kelola` |
+| POST   | `/api/pengiriman/{id}/terima` | `distribusi.kelola` |
+
+Middleware `idempoten` menyimpan respons per `Idempotency-Key` selama 24 jam sehingga
+pengiriman ulang tidak menduplikasi mutasi.
+
 ---
 
 ## 4. Frontend
 
 ### 4.1 Teknologi Frontend
 
-| Teknologi    | Fungsi                                  |
-| ------------ | --------------------------------------- |
-| Blade        | Layout, partial, dan komponen server    |
-| Alpine.js    | State lokal, modal, dropdown, dan tabel |
-| Axios        | Permintaan AJAX dengan token CSRF       |
-| Tailwind CSS | Styling konsisten dan responsif         |
-| Remix Icon   | Ikon outline dan fill, dibundel lokal   |
-| Vite         | Bundling aset dan hot reload            |
-| Chart.js     | Grafik dashboard dan laporan            |
-| Flatpickr    | Pemilih tanggal kedaluwarsa             |
-| SweetAlert2  | Notifikasi dan konfirmasi               |
-| QuaggaJS     | Pemindaian barcode melalui kamera       |
+| Teknologi    | Versi  | Fungsi                                  |
+| ------------ | ------ | --------------------------------------- |
+| Blade        | bawaan | Layout, partial, dan komponen server    |
+| Alpine.js    | 3.x    | State lokal, modal, dropdown, dan tabel |
+| Axios        | 1.x    | Permintaan AJAX dengan token CSRF       |
+| Tailwind CSS | 4.x    | Styling konsisten dan responsif         |
+| Remix Icon   | 4.x    | Ikon outline dan fill, dibundel lokal   |
+| Tom Select   | 2.x    | Select interaktif selaras `.field`      |
+| Vite         | 7.x    | Bundling aset dan hot reload            |
+| Chart.js     | 4.x    | Grafik dashboard dan laporan            |
+| Flatpickr    | 4.x    | Pemilih tanggal kedaluwarsa             |
+| SweetAlert2  | 11.x   | Notifikasi dan konfirmasi               |
+| Quagga2      | 1.x    | Pemindaian barcode melalui kamera       |
 
 ### 4.2 Pola Komponen Alpine
 
@@ -199,23 +238,110 @@ window.axios.interceptors.response.use(
 
 ### 4.4 Struktur Folder Frontend
 
+Status per 28 November 2026: fondasi antarmuka siap — layout aplikasi dan auth, komponen
+formulir, serta notifikasi. Halaman modul dibangun bertahap memakai komponen yang sama.
+
+| Komponen                 | Kegunaan                                                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `x-layouts.app`          | Sidebar (menu mengikuti izin), topbar, area konten, toast                                                                                                               |
+| `x-layouts.auth`         | Panel brand + slot formulir untuk login dan 2FA                                                                                                                         |
+| `x-field`                | Input berlabel, hint/error, toggle kata sandi, varian status                                                                                                            |
+| `x-textarea`, `x-select` | Textarea dan select (opsional Tom Select)                                                                                                                               |
+| `x-checkbox`, `x-switch` | Checkbox dan switch dengan varian ukuran/warna                                                                                                                          |
+| `x-radio-group`          | Grup radio dengan label dan pesan galat                                                                                                                                 |
+| `x-alert`                | Alert varian brand/success/warning/danger, dukungan gelap                                                                                                               |
+| `x-searchbox`            | Pencarian: input + ikon, debounce 400 ms, tanpa label/tombol                                                                                                            |
+| `x-card`                 | Kartu dengan slot aksi (header) dan kaki (footer)                                                                                                                       |
+| `x-table`                | Tabel: `table-head` pada `<table>`, `table-rows`, slot `kepala`/`kaki`, mode `bingkai` (kartu full-bleed), `padat`/`longgar`, `kosong` → empty state, skeleton otomatis |
+| `x-table-skeleton`       | Skeleton tabel: jumlah kolom dari `<th>` header, jumlah baris mengikuti page length                                                                                     |
+| `x-badge`                | Badge varian neutral/brand/success/warning/danger + ikon                                                                                                                |
+| `x-kpi`                  | Kartu KPI: nilai, keterangan, tren, ikon, progres                                                                                                                       |
+| `x-pagination`           | Navigasi halaman; prev/next ikon Remix + `aria-label`, angka tetap teks                                                                                                 |
+| `x-empty-state`          | Keadaan kosong dengan judul, deskripsi, dan aksi                                                                                                                        |
+| `x-modal`                | Dialog Alpine (`buka-modal`/`tutup-modal` + Escape)                                                                                                                     |
+| `x-spinner`              | Indikator muat dengan varian ukuran                                                                                                                                     |
+| `x-skeleton`             | Placeholder pemuatan non-tabel                                                                                                                                          |
+| `x-progress`             | Batang progres dengan label opsional                                                                                                                                    |
+
+Interaksi lokal memakai Alpine (`resources/js/components/`): `app-shell` (sidebar mobile
+dan mode mini), `toast-stack` (notifikasi, dipicu event `notify`), `tom-select-field`,
+`tabel-ajax` (cari/pagination tanpa reload) dan `form-ajax` (simpan/ubah/toggle via AJAX
+dengan spinner dan status disabled).
+Varian gelap diaktifkan dengan class `dark-surface` pada kontainer.
+
+Menu sidebar didefinisikan di `resources/views/components/layouts/nav.php` dan dikelompokkan
+per modul: Persediaan, Master Data, Pengadaan, Distribusi, Perencanaan, Administrasi.
+Item hanya tampil bila pengguna memiliki izin terkait (mis. `audit.lihat`).
+
+Catatan aset ikon: `resources/css/vendor/remixicon.css` merujuk `./fonts/remixicon.woff2`
+secara relatif. Berkas font harus ada di dua tempat:
+
+- `resources/css/vendor/fonts/` — di-resolve dan di-hash Vite ke `public/build/assets/`.
+- `docs/mockup/assets/fonts/` — dipakai `docs/mockup/assets/mockup.css` yang dibangun
+  Tailwind CLI tanpa penulisan ulang URL.
+
+`tests/Feature/AsetStatisTest.php` menjaga keberadaan berkas tersebut.
+
 ```text
 resources/
 ├── js/
-│   ├── app.js                  # Inisialisasi Alpine
+│   ├── app.js                  # Inisialisasi Alpine dan Tom Select
 │   ├── bootstrap.js            # Konfigurasi Axios
-│   ├── components/             # Komponen Alpine
-│   └── utils/                  # Helper bersama
+│   └── components/             # Komponen Alpine (app-shell, toast-stack)
 ├── css/
-│   └── app.css                 # Impor Tailwind
+│   ├── app.css                 # Impor Tailwind dan komponen semantik
+│   └── vendor/                 # CSS vendor (remixicon, flatpickr, tom-select)
 └── views/
     ├── layouts/                # Layout utama dan auth
-    ├── dashboard/
-    ├── stok/
-    ├── distribusi/
-    ├── anggaran/
-    └── laporan/
+    ├── auth/                   # Login dan 2FA
+    ├── components/             # Komponen Blade (x-*)
+    ├── master/                 # Satuan, kategori, diagnosa, supplier
+    └── dashboard.blade.php
 ```
+
+### 4.5 Halaman Tersedia
+
+| Halaman               | Rute                  | Izin                | Status  |
+| --------------------- | --------------------- | ------------------- | ------- |
+| Dashboard             | `/`                   | terautentikasi      | Selesai |
+| Master: Satuan        | `/master/satuan`      | `obat.lihat`        | Selesai |
+| Master: Kategori Obat | `/master/kategori`    | `obat.lihat`        | Selesai |
+| Master: Diagnosa      | `/master/diagnosa`    | `obat.lihat`        | Selesai |
+| Master: Supplier      | `/master/supplier`    | `obat.lihat`        | Selesai |
+| Master: Obat dan BMHP | `/master/obat`        | `obat.lihat`        | Selesai |
+| Master: Fasilitas     | `/master/fasilitas`   | `obat.lihat`        | Selesai |
+| Master: Lokasi        | `/master/lokasi`      | `obat.lihat`        | Selesai |
+| Master: Formularium   | `/master/formularium` | `obat.lihat`        | Selesai |
+| Stok dan Mutasi       | `/stok`               | `stok.lihat`        | Selesai |
+| Pengguna              | `/pengguna`           | `pengguna.lihat`    | Selesai |
+| Peran dan Hak Akses   | `/pengguna/peran`     | `pengguna.lihat`    | Selesai |
+| Google Whitelist      | `/pengguna/whitelist` | `pengguna.kelola`   | Selesai |
+| Audit Log             | `/audit`              | `audit.lihat`       | Selesai |
+| Pengaturan            | `/pengaturan`         | `pengaturan.kelola` | Selesai |
+
+Halaman master memakai pola CRUD klasik (form POST + redirect), pencarian lintas kolom
+via `DatabaseCompat::likeSearch`, dan penonaktifan dijaga: master yang masih dipakai
+transaksi tidak dapat dinonaktifkan. Penulisan memerlukan izin `obat.kelola`.
+
+Tabel mengikuti `docs/mockup/components/data.html`: class `table-head` menempel pada
+`<table>` (bukan `<thead>`) karena selektor CSS berbunyi `.table-head thead`, `tbody`
+memakai `table-rows`, baris memakai `table-row-hover`, dan bingkai kartu memakai
+header/footer `px-5 py-3`. Kontrak ini dikunci `tests/Feature/KontrakMarkupCssTest.php`.
+
+### 4.6 Pengaturan Global Tabel
+
+Jumlah baris per halaman seluruh tabel daftar diatur secara global oleh Administrator
+Dinas melalui halaman `/pengaturan`.
+
+- Nilai disimpan pada tabel `pengaturan` dengan kunci `tabel.per_halaman`.
+- Default 10 baris, rentang valid 5–100, dan nilai di luar rentang di-clamp oleh
+  `PengaturanService`.
+- Semua controller daftar memanggil helper `perHalaman()` dari base controller, sehingga
+  `paginate()` tidak lagi memakai angka tetap.
+- `x-table` mengirim `:baris="$daftar->perPage()"` ke `x-table-skeleton`; jumlah kolom
+  skeleton diturunkan dari jumlah `<th>` pada slot `kepala`.
+- Perubahan pengaturan dicatat pada audit log dengan entitas `pengaturan`.
+- Izin `pengaturan.kelola` hanya diberikan kepada `ADMIN_DINKES` melalui `PeranSeeder`.
 
 ---
 
@@ -293,9 +419,11 @@ window.Echo.private(`fasilitas.${lokasiId}`).listen('StokKritis', (event) => {
 1. Nama tabel menggunakan bentuk jamak dan bahasa Indonesia yang konsisten.
 2. Setiap tabel memiliki primary key `id` dan timestamps bawaan Laravel.
 3. Foreign key menggunakan sufiks `_id` dan dilengkapi indeks.
-4. Nilai uang disimpan sebagai `bigInteger` dalam satuan rupiah penuh.
+4. Nilai uang disimpan sebagai `decimal(18,2)` dan harga satuan `decimal(15,2)`,
+   mengikuti `docs/DATA-MODEL.md`.
 5. Penghapusan master data menggunakan kolom `aktif`, bukan hard delete.
 6. Nomor dokumen unik diberi indeks unik untuk mencegah duplikasi.
+7. Pengaturan global disimpan pada tabel `pengaturan` sebagai pasangan `kunci`-`nilai`.
 
 ### 6.3 Contoh Migrasi
 
@@ -321,6 +449,35 @@ Schema::create('lokasi_penyimpanan', function (Blueprint $table) {
 - Seeder fasilitas dan lokasi penyimpanan menyediakan data dasar.
 - Factory dipakai untuk data uji dengan relasi yang konsisten.
 - Data contoh tidak pernah dijalankan pada lingkungan produksi.
+
+Status per 29 November 2026: `PeranSeeder` (15 peran, 16 izin inti via Spatie),
+`PengaturanSeeder` (page length awal 10), `MasterDataSeeder` (satuan, kategori obat,
+hierarki dinas → puskesmas → pustu, lokasi penyimpanan, formularium), `PenggunaSeeder`
+(5 akun contoh), dan `StokSeeder` (stok + batch contoh, dilewati di produksi) tersedia
+dan idempoten (`firstOrCreate`/`updateOrCreate`). Factory tersedia untuk 51 model.
+
+### 6.5 Kompatibilitas SQLite–MySQL
+
+Pengembangan dan pengujian memakai SQLite, produksi memakai MySQL 8. Seluruh kode
+query wajib portabel ke kedua database dengan aturan berikut.
+
+1. Utamakan Eloquent dan query builder standar; Laravel menerjemahkannya ke kedua
+   dialek secara otomatis.
+2. Pola yang dialeknya berbeda (potong tanggal, `GROUP_CONCAT`, pencarian teks,
+   ekstraksi JSON) wajib lewat `App\Support\Database\DatabaseCompat`. Dilarang
+   menulis `DB::raw()` dengan sintaks spesifik satu database langsung di service,
+   controller, atau model.
+3. Klausa `ESCAPE` pada `LIKE` ditulis eksplisit karena SQLite tidak mengenal
+   backslash sebagai escape bawaan (MySQL iya).
+4. Migrasi dilarang memakai `DB::statement` mentah kecuali dibungkus cek driver
+   via `DatabaseCompat::isMysql()` / `isSqlite()`. Index fulltext hanya dipasang
+   pada MySQL (`if (DatabaseCompat::isMysql())`).
+5. `lockForUpdate()` boleh dipakai; di SQLite ia menjadi no-op yang aman.
+6. Setiap helper baru di `DatabaseCompat` wajib disertai test di
+   `tests/Unit/DatabaseCompatTest.php` yang membuktikan hasil benar di SQLite.
+7. Batasan yang disadari: cabang MySQL dari helper belum terverifikasi eksekusinya
+   karena database MySQL belum tersedia. Smoke test di MySQL (via Laragon atau
+   staging) adalah syarat go-live, bukan opsional.
 
 ---
 
@@ -394,6 +551,31 @@ sequenceDiagram
 - Setiap pengguna dibatasi pada fasilitas yang ditugaskan.
 - Peran Dinas memiliki akses lintas fasilitas sesuai kewenangan.
 
+Status implementasi per 28 November 2026:
+
+| Bagian            | Implementasi                                                                     |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Login kata sandi  | `POST /login` menerima nama pengguna atau email, audit setiap percobaan          |
+| Penguncian akun   | Lima percobaan gagal per identitas + IP, jeda 15 menit (`AuthService`)           |
+| 2FA TOTP          | `App\Support\Auth\Totp` (RFC 6238) tanpa dependensi, secret terenkripsi di kolom |
+| QR aktivasi 2FA   | `App\Support\Auth\QrUri` via `milon/barcode` (QRCODE,H + quiet zone 4 modul)     |
+| Aktivasi 2FA      | `/two-factor/setup` lalu `/two-factor/enable`, wajib untuk tiga peran tertentu   |
+| Google OAuth      | `GoogleAuthService` via Guzzle; whitelist, penautan manual, blokir peran admin   |
+| Peran baku        | 15 peran PRD 8.9.7 dengan peta izin pada `PeranSeeder`                           |
+| Pengaturan global | Tabel `pengaturan`; page length 5–100 (default 10), izin `pengaturan.kelola`     |
+| Policy            | `BasePolicy` + policy Obat, Stok, Permintaan, LPLPO, PO, Pengguna                |
+| Batas fasilitas   | `FasilitasAccess` dan middleware `pastikan.fasilitas`                            |
+| Middleware 2FA    | `pastikan.2fa` memaksa aktivasi bagi peran wajib yang belum mendaftar            |
+| Lewati 2FA (dev)  | `POST /two-factor/lewati` — hanya `local`/`testing`, flag sesi sekali pakai      |
+
+Catatan: autentikasi saat ini berbasis sesi untuk antarmuka Blade. Token Bearer pada
+`docs/API-CONTRACT.md` berlaku untuk klien API dan akan ditambahkan pada fase API.
+
+Peloncatan aktivasi 2FA hanya tersedia di `local` dan `testing`. Di staging/produksi
+tombol tidak dirender dan layanan menolak, sehingga tidak ada jalur melewati 2FA pada
+lingkungan operasional. Halaman setup menampilkan jam server sebagai bantuan diagnosis
+bila kode TOTP ditolak (selisih jam perangkat di luar ±90 detik menyebabkan penolakan).
+
 ### 8.2 Perlindungan Aplikasi
 
 1. Validasi dan sanitasi seluruh masukan pada Form Request.
@@ -409,12 +591,12 @@ sequenceDiagram
 
 ### 9.1 Strategi Testing
 
-| Jenis     | Cakupan                                     | Alat |
-| --------- | ------------------------------------------- | ---- |
-| Unit      | Service, perhitungan stok, formula anggaran | Pest |
-| Feature   | Endpoint API, otorisasi, validasi           | Pest |
-| Integrasi | Alur penerimaan, distribusi, opname         | Pest |
-| Regresi   | Skenario kritis dari PRD                    | Pest |
+| Jenis     | Cakupan                                     | Alat    |
+| --------- | ------------------------------------------- | ------- |
+| Unit      | Service, perhitungan stok, formula anggaran | PHPUnit |
+| Feature   | Endpoint API, otorisasi, validasi           | PHPUnit |
+| Integrasi | Alur penerimaan, distribusi, opname         | PHPUnit |
+| Regresi   | Skenario kritis dari PRD                    | PHPUnit |
 
 ### 9.2 Alat Kualitas
 
@@ -442,7 +624,7 @@ sequenceDiagram
 | CPU         | 4 vCPU                            |
 | RAM         | 8 GB                              |
 | Penyimpanan | 100 GB SSD                        |
-| PHP         | 8.3 dengan OPcache                |
+| PHP         | 8.4 dengan OPcache                |
 | Web server  | Nginx                             |
 | Proses      | Queue worker dan Reverb terpisah  |
 | Pencadangan | Harian penuh, inkremental per jam |
@@ -461,40 +643,39 @@ sequenceDiagram
 
 ### 11.1 Prasyarat
 
-- PHP 8.3 dengan ekstensi umum Laravel.
+- PHP 8.4 dengan ekstensi umum Laravel.
 - Composer 2.x.
 - Node.js 20.x dan npm.
 - Git.
 
-### 11.2 Langkah Instalasi
+### 11.2 Status Instalasi
+
+Instalasi dasar sudah selesai per 27 November 2026: skeleton Laravel 13.x di-merge
+ke root, `composer.json`/`package.json` digabung dengan tooling markdown/mockup yang
+sudah ada, dan seluruh paket §3.2 serta §4.1 sudah terpasang. Langkah di bawah
+menunjukkan perintah yang telah dijalankan (untuk reproduksi pada mesin baru).
 
 ```bash
-# 1. Buat proyek Laravel
-composer create-project laravel/laravel:^11.0 dinkes
-cd dinkes
+# 1. Buat proyek Laravel 13 lalu merge ke root (root sudah berisi docs/scripts)
+composer create-project laravel/laravel:^13.0 tmp-laravel13
+# Salin app/, bootstrap/, config/, database/, public/, routes/, storage/,
+# tests/, artisan, composer.json/lock, phpunit.xml, vite.config.js,
+# .env.example, .editorconfig, resources/js/, resources/views/ ke root.
+# Pertahankan resources/css/app.css milik mockup (tambah @source Blade/JS).
 
-# 2. Pasang dependensi backend
-composer require spatie/laravel-permission
-composer require laravel/reverb
-composer require maatwebsite/excel
-composer require barryvdh/laravel-dompdf
-composer require milon/barcode
+# 2. Dependensi backend (sudah terpasang)
+composer require spatie/laravel-permission laravel/reverb maatwebsite/excel \
+  barryvdh/laravel-dompdf milon/barcode guzzlehttp/guzzle league/csv
 composer require laravel/telescope --dev
-composer require pestphp/pest --dev --with-all-dependencies
-composer require laravel/pint --dev
+# laravel/pint dan phpunit/phpunit ikut skeleton Laravel (dev).
 
 # Opsional untuk prediksi lanjutan
 # composer require rubix/ml
 
-# Integrasi eksternal
-composer require guzzlehttp/guzzle
-composer require league/csv
-
-# 3. Pasang dependensi frontend
-npm install
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init
-npm install alpinejs axios chart.js flatpickr sweetalert2 quagga
+# 3. Dependensi frontend (Tailwind v4, tanpa tailwind.config.js/postcss)
+npm install -D vite laravel-vite-plugin concurrently
+npm install axios alpinejs chart.js sweetalert2 @ericblade/quagga2
+# flatpickr, remixicon, tom-select sudah ada untuk mockup.
 
 # 4. Siapkan lingkungan pengembangan
 cp .env.example .env
@@ -507,45 +688,75 @@ php artisan key:generate
 php artisan migrate --seed
 
 # 7. Jalankan layanan pengembangan
-php artisan serve
-npm run dev
+composer run dev
 php artisan reverb:start
 ```
 
-### 11.3 Perintah Harian
+### 11.3 Akun Pengembangan
 
-| Perintah                           | Fungsi                             |
-| ---------------------------------- | ---------------------------------- |
-| `php artisan serve`                | Menjalankan server pengembangan    |
-| `npm run dev`                      | Menjalankan Vite dengan hot reload |
-| `php artisan reverb:start`         | Menjalankan server WebSocket       |
-| `php artisan queue:work`           | Menjalankan pekerja antrian        |
-| `php artisan test`                 | Menjalankan seluruh pengujian      |
-| `./vendor/bin/pint`                | Merapikan gaya kode PHP            |
-| `php artisan migrate:fresh --seed` | Reset basis data pengembangan      |
+`PenggunaSeeder` membuat lima akun contoh untuk pengembangan lokal. Login menerima
+**nama pengguna atau email**.
+
+| Nama pengguna    | Email                        | Peran              | Fasilitas |
+| ---------------- | ---------------------------- | ------------------ | --------- |
+| `admin.dinas`    | `admin.dinas@dinkes.test`    | ADMIN_DINKES       | Dinas     |
+| `apoteker.pkm`   | `apoteker.pkm@dinkes.test`   | APOTEKER_PUSKESMAS | PKM001    |
+| `petugas.gudang` | `petugas.gudang@dinkes.test` | PETUGAS_GUDANG     | PKM001    |
+| `pimpinan`       | `pimpinan@dinkes.test`       | KEPALA_PUSKESMAS   | PKM001    |
+| `auditor`        | `auditor@dinkes.test`        | AUDITOR            | PKM001    |
+
+Kata sandi seluruh akun contoh: `password`.
+
+Peringatan:
+
+- Akun ini hanya ada setelah seeder dijalankan (`php artisan migrate --seed` atau
+  `php artisan migrate:fresh --seed`) dan hanya untuk lingkungan pengembangan lokal.
+- Jangan menjalankan `PenggunaSeeder` pada produksi. Seeder stok sudah melewati
+  lingkungan produksi secara otomatis, seeder pengguna belum.
+- `admin.dinas` termasuk peran wajib 2FA, sehingga login pertama diarahkan ke halaman
+  aktivasi TOTP. Untuk login cepat tanpa 2FA, gunakan `apoteker.pkm` atau
+  `petugas.gudang`.
+- Seeder bersifat idempoten (`updateOrCreate`), sehingga menjalankan ulang tidak
+  membuat duplikat, tetapi juga **mengembalikan kata sandi ke `password`**.
+
+### 11.4 Perintah Harian
+
+| Perintah                           | Fungsi                                      |
+| ---------------------------------- | ------------------------------------------- |
+| `composer run dev`                 | Server, queue, log, dan Vite sekaligus      |
+| `php artisan serve`                | Menjalankan server pengembangan (satuan)    |
+| `npm run dev`                      | Menjalankan Vite dengan hot reload (satuan) |
+| `php artisan reverb:start`         | Menjalankan server WebSocket                |
+| `php artisan queue:work`           | Menjalankan pekerja antrian                 |
+| `php artisan test`                 | Menjalankan seluruh pengujian               |
+| `./vendor/bin/pint`                | Merapikan gaya kode PHP                     |
+| `php artisan migrate:fresh --seed` | Reset basis data pengembangan               |
 
 ---
 
 ## 12. Keputusan Teknis
 
-| Kode | Keputusan                       | Alasan                                                |
-| ---- | ------------------------------- | ----------------------------------------------------- |
-| T-01 | Laravel sebagai backend         | Ekosistem lengkap dan umum di pemerintah daerah       |
-| T-02 | Alpine.js tanpa Livewire        | Ringan, cukup untuk kebutuhan CRUD dan laporan        |
-| T-03 | Axios untuk AJAX                | Kontrol penuh atas permintaan dan penanganan galat    |
-| T-04 | Tailwind CSS                    | Konsistensi UI dan kecepatan pengembangan             |
-| T-05 | SQLite untuk pengembangan       | Setup cepat dan pengujian ringan                      |
-| T-06 | MySQL untuk produksi            | Transaksi andal dan dukungan operasional              |
-| T-07 | Reverb untuk real-time          | Terintegrasi Laravel tanpa layanan pihak ketiga       |
-| T-08 | Service layer untuk logika      | Memudahkan pengujian dan pemeliharaan                 |
-| T-09 | Spatie Permission untuk RBAC    | Teruji dan sesuai kebutuhan peran berlapis            |
-| T-10 | Pest untuk pengujian            | Sintaks ringkas dan mudah dibaca                      |
-| T-11 | Prediksi statistik di PHP       | Menghindari layanan eksternal pada tahap MVP          |
-| T-12 | Python worker bersifat opsional | Model kompleks hanya bila data dan kebutuhan menuntut |
-| T-13 | Adapter pattern untuk integrasi | Sumber eksternal mudah diganti tanpa ubah core        |
-| T-14 | Retry dengan backoff            | Menangani galat jaringan sementara                    |
-| T-15 | Ekspor berkas sebagai cadangan  | Operasi tetap jalan saat API tidak tersedia           |
-| T-16 | Remix Icon dengan class kustom  | Ukuran ikon konsisten di seluruh antarmuka            |
+| Kode | Keputusan                       | Alasan                                                 |
+| ---- | ------------------------------- | ------------------------------------------------------ |
+| T-01 | Laravel sebagai backend         | Ekosistem lengkap dan umum di pemerintah daerah        |
+| T-02 | Alpine.js tanpa Livewire        | Ringan, cukup untuk kebutuhan CRUD dan laporan         |
+| T-03 | Axios untuk AJAX                | Kontrol penuh atas permintaan dan penanganan galat     |
+| T-04 | Tailwind CSS                    | Konsistensi UI dan kecepatan pengembangan              |
+| T-05 | SQLite untuk pengembangan       | Setup cepat dan pengujian ringan                       |
+| T-06 | MySQL untuk produksi            | Transaksi andal dan dukungan operasional               |
+| T-07 | Reverb untuk real-time          | Terintegrasi Laravel tanpa layanan pihak ketiga        |
+| T-08 | Service layer untuk logika      | Memudahkan pengujian dan pemeliharaan                  |
+| T-09 | Spatie Permission untuk RBAC    | Teruji dan sesuai kebutuhan peran berlapis             |
+| T-10 | PHPUnit untuk pengujian         | Bawaan Laravel 13 dan didukung Laravel Boost           |
+| T-11 | Prediksi statistik di PHP       | Menghindari layanan eksternal pada tahap MVP           |
+| T-12 | Python worker bersifat opsional | Model kompleks hanya bila data dan kebutuhan menuntut  |
+| T-13 | Adapter pattern untuk integrasi | Sumber eksternal mudah diganti tanpa ubah core         |
+| T-14 | Retry dengan backoff            | Menangani galat jaringan sementara                     |
+| T-15 | Ekspor berkas sebagai cadangan  | Operasi tetap jalan saat API tidak tersedia            |
+| T-16 | Remix Icon dengan class kustom  | Ukuran ikon konsisten di seluruh antarmuka             |
+| T-17 | Helper DatabaseCompat portabel  | Satu titik abstraksi untuk dialek SQLite vs MySQL      |
+| T-18 | Pengaturan global di database   | Page length dapat diubah admin tanpa deploy ulang      |
+| T-19 | Skeleton tabel per kolom        | Kolom mengikuti header dan baris mengikuti page length |
 
 ---
 

@@ -14,9 +14,12 @@
         <div data-include="../components/header.html"></div>
 
         <main class="space-y-6 p-4 lg:p-6">
-          <div>
-            <h1 class="text-xl font-semibold">Master Data</h1>
-            <p class="text-hint">Obat, fasilitas, dan lokasi penyimpanan</p>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold">Master Data</h1>
+              <p class="text-hint">Obat, fasilitas, dan lokasi penyimpanan</p>
+            </div>
+            <button data-toast="Form master data dibuka (mockup)" class="btn btn-primary btn-sm">Tambah data</button>
           </div>
 
           <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -42,13 +45,10 @@
             </div>
           </section>
 
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="tabs">
-              <button data-tab="obat" data-tab-group="master" class="tab tab-active">Obat dan BMHP</button>
-              <button data-tab="fasilitas" data-tab-group="master" class="tab">Fasilitas</button>
-              <button data-tab="lokasi" data-tab-group="master" class="tab">Lokasi Penyimpanan</button>
-            </div>
-            <button data-toast="Form master data dibuka (mockup)" class="btn btn-primary btn-sm">Tambah data</button>
+          <div class="tabs">
+            <button data-tab="obat" data-tab-group="master" class="tab tab-active">Obat dan BMHP</button>
+            <button data-tab="fasilitas" data-tab-group="master" class="tab">Fasilitas</button>
+            <button data-tab="lokasi" data-tab-group="master" class="tab">Lokasi Penyimpanan</button>
           </div>
 
           <section class="card" data-panel="obat" data-panel-group="master">
@@ -57,7 +57,7 @@
                 <h2 class="card-title">Obat dan BMHP</h2>
                 <p class="text-hint">NIE wajib berlaku sebelum item dapat dipesan.</p>
               </div>
-              <div class="relative w-full sm:w-64">
+              <div class="relative w-full sm:w-72">
                 <i class="ri-search-line icon-sm icon-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
                 <input type="search" data-table-search placeholder="Cari kode atau nama obat." class="search-field" aria-label="Cari obat" />
               </div>
@@ -132,9 +132,13 @@
                 <h2 class="card-title">Fasilitas</h2>
                 <p class="text-hint">Pustu wajib memiliki Puskesmas induk.</p>
               </div>
+              <div class="relative w-full sm:w-72">
+                <i class="ri-search-line icon-sm icon-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+                <input type="search" data-table-search placeholder="Cari kode atau nama fasilitas…" class="search-field" aria-label="Cari fasilitas" />
+              </div>
             </div>
             <div class="table-wrap">
-              <table class="table table-head" aria-label="Daftar fasilitas">
+              <table class="table table-head" data-table aria-label="Daftar fasilitas">
                 <thead>
                   <tr>
                     <th>Kode</th>
@@ -191,9 +195,13 @@
                 <h2 class="card-title">Lokasi Penyimpanan</h2>
                 <p class="text-hint">Zona mengikuti kategori dan suhu penyimpanan.</p>
               </div>
+              <div class="relative w-full sm:w-72">
+                <i class="ri-search-line icon-sm icon-muted pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+                <input type="search" data-table-search placeholder="Cari nama lokasi atau fasilitas…" class="search-field" aria-label="Cari lokasi penyimpanan" />
+              </div>
             </div>
             <div class="table-wrap">
-              <table class="table table-head" aria-label="Daftar lokasi penyimpanan">
+              <table class="table table-head" data-table aria-label="Daftar lokasi penyimpanan">
                 <thead>
                   <tr>
                     <th>ID</th>

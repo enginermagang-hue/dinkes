@@ -2,17 +2,22 @@
 
 | Atribut        | Nilai                          |
 | -------------- | ------------------------------ |
-| Versi Dokumen  | 1.2 (Draft)                    |
+| Versi Dokumen  | 1.7 (Draft)                    |
 | Status         | Untuk direview                 |
 | Pemilik Teknis | Tim Pengembangan               |
 | Tanggal        | 27 November 2026               |
 | PRD Rujukan    | `docs/PRD.md` versi 1.7        |
-| Tech Stack     | `docs/TECH-STACK.md` versi 1.3 |
+| Tech Stack     | `docs/TECH-STACK.md` versi 1.5 |
 | Target Pembaca | Developer, DBA, Tech Lead      |
 
 Dokumen ini menjabarkan struktur basis data secara rinci sebagai dasar pembuatan migration
 Laravel. Model konseptual mengikuti PRD bagian 9, sedangkan dokumen ini menambahkan entitas
 pendukung, tipe data, constraint, indeks, dan strategi relasi.
+
+Status implementasi per 27 November 2026: **seluruh skema selesai** — 55 tabel
+(migrasi untuk §4 sampai §16, dengan `peran`/`pengguna`/`pengguna_peran` digantikan
+`users` + 5 tabel Spatie). Model dan factory juga sudah lengkap untuk seluruh 55 tabel;
+seeder mencakup peran, master data, pengguna, dan data stok contoh (khusus non-produksi).
 
 ---
 
@@ -313,6 +318,13 @@ INDEX (`obat_id`, `tanggal_mulai`).
 ---
 
 ## 7. Pengguna dan Otorisasi
+
+> Catatan implementasi (keputusan 27 Nov 2026): RBAC memakai tabel bawaan
+> `spatie/laravel-permission`, sehingga tabel `peran` (§7.1) dan `pengguna_peran`
+> (§7.3) tidak dibuat sebagai migrasi. Entitas `pengguna` (§7.2) memakai tabel
+> `users` bawaan Laravel yang dilengkapi kolom tambahan (`username`, `status`,
+> `two_factor_*`, `fasilitas_utama_id`, `last_login_*`); seluruh FK
+> `pengguna_id` pada §7.4–§7.7 diimplementasikan sebagai `user_id`.
 
 ### 7.1 Tabel peran
 

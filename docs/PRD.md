@@ -3,11 +3,11 @@
 | Atribut         | Nilai                                              |
 | --------------- | -------------------------------------------------- |
 | Nama Produk     | Sistem Manajemen Stok Obat dan BMHP Daerah (SMSOD) |
-| Versi Dokumen   | 1.7 (Draft)                                        |
+| Versi Dokumen   | 1.8 (Draft)                                        |
 | Status          | Untuk direview                                     |
 | Pemilik Produk  | Dinas Kesehatan Kabupaten                          |
 | Penyusun        | Tim Pengembangan                                   |
-| Tanggal         | 27 November 2026                                   |
+| Tanggal         | 29 November 2026                                   |
 | Target Pembaca  | Kepala Dinas, Apoteker, Tim IT, Vendor             |
 | Dokumen Terkait | `docs/mockup/`, `docs/API-CONTRACT.md`             |
 
@@ -185,17 +185,17 @@ keterlambatan input menyebabkan data tidak sinkron.
 
 ### 5.1 In-Scope
 
-| Area         | Cakupan                                                           |
-| ------------ | ----------------------------------------------------------------- |
-| Perencanaan  | RKO Puskesmas, RKO RSUD obat program, konsolidasi Dinas           |
-| Pengadaan    | Integrasi e-Katalog, PO, penerimaan, BAST                         |
-| Penyimpanan  | Multi lokasi (gudang, ruang obat), rak, batch, expired, FEFO      |
-| Distribusi   | Dinas ke Puskesmas, Dinas ke RSUD (program), internal, LPLPO      |
-| Pelayanan    | Dispensing Puskesmas dan RSUD, pemakaian per pasien               |
-| Pengendalian | Stock opname, reorder point, safety stock, alert, mutasi stok     |
-| Prediksi     | ROP dinamis, tren, prediksi kebutuhan, peringatan dini            |
-| Pelaporan    | Laporan harian sampai tahunan, ekspor standar                     |
-| Administrasi | Manajemen pengguna, peran, fasilitas, master data obat dan lokasi |
+| Area         | Cakupan                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Perencanaan  | RKO Puskesmas, RKO RSUD obat program, konsolidasi Dinas                                       |
+| Pengadaan    | Integrasi e-Katalog, PO, penerimaan, BAST                                                     |
+| Penyimpanan  | Multi lokasi (gudang, ruang obat), rak, batch, expired, FEFO                                  |
+| Distribusi   | Dinas ke Puskesmas, Dinas ke RSUD (program), internal, LPLPO                                  |
+| Pelayanan    | Dispensing Puskesmas dan RSUD, pemakaian per pasien                                           |
+| Pengendalian | Stock opname, reorder point, safety stock, alert, mutasi stok                                 |
+| Prediksi     | ROP dinamis, tren, prediksi kebutuhan, peringatan dini                                        |
+| Pelaporan    | Laporan harian sampai tahunan, ekspor standar                                                 |
+| Administrasi | Manajemen pengguna, peran, fasilitas, master data obat dan lokasi, pengaturan global aplikasi |
 
 ### 5.2 Out-of-Scope
 
@@ -1382,6 +1382,8 @@ Detail mekanisme integrasi MVP untuk LKPP, e-Monev RKO, SIPNAP, dan SIPD dijelas
 3. Dukungan pemindaian barcode untuk input cepat.
 4. Pesan kesalahan berbahasa Indonesia yang jelas dan dapat ditindaklanjuti.
 5. Kontras warna memadai dan dapat digunakan pada layar terang.
+6. Jumlah baris per halaman tabel dapat diatur secara global oleh Administrator Dinas
+   melalui halaman Pengaturan; nilai default 10 baris dengan rentang 5–100.
 
 ### 11.5 Pemeliharaan
 
